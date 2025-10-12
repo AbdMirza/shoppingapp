@@ -1,4 +1,3 @@
-// src/pages/Products.js
 import React, { useState } from "react";
 import "./Products.css";
 import { products } from "../data/products";
@@ -7,60 +6,57 @@ import { motion } from "framer-motion";
 
 function Products() {
   const { addToCart } = useCart();
-  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [flippedCard, setFlippedCard] = useState(null);
+
+  const handleFlip = (id) => {
+    setFlippedCard(flippedCard === id ? null : id);
+  };
 
   return (
     <div className="products">
       {products.map((p, index) => (
         <motion.div
           key={p.id}
-          className="card"
+          className="flip-card"
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: index * 0.15, duration: 0.6, type: "spring" }}
-          whileHover={{ scale: 1.05 }}
+          transition={{ delay: index * 0.15, duration: 0.6 }}
+          whileHover={{ scale: 1.02 }}
         >
-          <img src={p.image} alt={p.name} />
-          <h3>{p.name}</h3>
-          <p className="price">Rs {p.price}</p>
-          <p className="desc">{p.description}</p>
-          <div className="btn-container">
-            <button onClick={() => addToCart(p)}>Add to Cart</button>
-            <button
-              className="details-btn"
-              onClick={() => setSelectedProduct(p)}
-            >
-              View Details
-            </button>
+          <div
+            className={`flip-inner ${flippedCard === p.id ? "flipped" : ""}`}
+          >
+            {/* FRONT SIDE */}
+            <div className="flip-front card">
+              <img src={p.image} alt={p.name} />
+              <h3>{p.name}</h3>
+              <p className="price">Rs {p.price}</p>
+              <div className="btn-container">
+                <button onClick={() => addToCart(p)}>Add to Cart</button>
+                <button
+                  className="details-btn"
+                  onClick={() => handleFlip(p.id)}
+                >
+                  View Details
+                </button>
+              </div>
+            </div>
+
+            {/* BACK SIDE */}
+            <div className="flip-back card">
+              <h3>{p.name}</h3>
+              <p className="modal-price">Rs {p.price}</p>
+              <p className="desc-full">{p.description}</p>
+              <div className="btn-container">
+                <button onClick={() => addToCart(p)}>Add to Cart</button>
+                <button className="close-btn" onClick={() => handleFlip(p.id)}>
+                  Back
+                </button>
+              </div>
+            </div>
           </div>
         </motion.div>
       ))}
-
-      {selectedProduct && (
-        <div className="modal-overlay" onClick={() => setSelectedProduct(null)}>
-          <motion.div
-            className="modal"
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.4 }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <img src={selectedProduct.image} alt={selectedProduct.name} />
-            <h2>{selectedProduct.name}</h2>
-            <p className="modal-price">Rs {selectedProduct.price}</p>
-            <p>{selectedProduct.description}</p>
-            <button onClick={() => addToCart(selectedProduct)}>
-              Add to Cart
-            </button>
-            <button
-              className="close-btn"
-              onClick={() => setSelectedProduct(null)}
-            >
-              Close
-            </button>
-          </motion.div>
-        </div>
-      )}
     </div>
   );
 }
